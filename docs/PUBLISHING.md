@@ -15,6 +15,20 @@ npm run screenshots
 npm run audit:public
 ```
 
+Guarda los cambios revisados en un commit y ejecuta `npm run package` (Git y
+Python 3 son necesarios solo al preparar la distribución). Genera en `release/`:
+
+- `zigbee-mesh-card.js`, que HACS obtiene como asset JavaScript.
+- `zigbee-mesh-card-<versión>-install.zip`, listo para copiar en HA.
+- `zigbee-mesh-card-<versión>-source.zip`, fuente exacta del commit compilado.
+- `SHA256SUMS`, para verificar los tres archivos anteriores.
+
+Adjunta los cuatro archivos a una release etiquetada con la versión correspondiente.
+`hacs.json` permite preparar un repositorio personalizado de tipo Dashboard;
+la rama predeterminada se oculta porque no contiene el bundle compilado.
+HACS solo gestiona la tarjeta: la guía documenta la instalación del paquete nativo.
+Prueba la descarga HACS después de publicar antes de anunciarla como verificada.
+
 Revisar el diff y los archivos preparados para Git; no añadir node_modules,
 capturas reales, datos de browser, copias de HA, artefactos temporales o credenciales.
 Las imágenes de docs/images se generan solo desde la demo, con fecha ficticia fija.

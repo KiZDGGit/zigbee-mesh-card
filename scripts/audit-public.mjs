@@ -17,7 +17,7 @@ const patterns=[
   /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
 ];
 for(const path of paths){
-  if(/^(?:\.private|node_modules|artifacts|captures|test-results|dist)\//.test(path))bad.push(path+': excluded directory tracked');
+  if(/^(?:\.private|node_modules|artifacts|captures|test-results|dist|release)\//.test(path))bad.push(path+': excluded directory tracked');
   const bytes=await readFile(path);
   if(path.endsWith('.png')){
     if(bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')bad.push(path+': not a PNG');

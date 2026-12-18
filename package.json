@@ -1,16 +1,17 @@
 {
   "name": "zigbee-mesh-card",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "A snapshot-first Zigbee topology card for Home Assistant",
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "build": "node scripts/build.mjs && node scripts/build-collector.mjs",
-    "test": "node --test tests/model.test.mjs tests/collector.test.mjs tests/layout.test.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-collector.mjs && node scripts/build-installation.mjs",
+    "test": "node --test tests/model.test.mjs tests/collector.test.mjs tests/layout.test.mjs tests/installation.test.mjs",
     "test:browser": "playwright test",
     "screenshots": "node scripts/screenshots.mjs",
-    "audit:public": "node scripts/audit-public.mjs"
+    "audit:public": "node scripts/audit-public.mjs",
+    "package": "npm run build && node scripts/package.mjs"
   },
   "engines": {
     "node": ">=22"

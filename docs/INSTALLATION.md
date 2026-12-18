@@ -1,64 +1,131 @@
-# Instalación e integración
+# Instalación sencilla
 
-La tarjeta está en desarrollo. Su frontend es autónomo; la integración con una
-red real requiere MQTT en Home Assistant y la API raw networkmap de Zigbee2MQTT.
-El recolector utiliza sintaxis de scripts/automatizaciones de HA 2026.12; versiones
-anteriores no están certificadas. No se incluye ningún acceso remoto ni token.
+Necesitas Home Assistant 2026.12 o posterior, MQTT configurado con discovery
+activado y Zigbee2MQTT conectado al mismo broker. El prefijo de discovery y el
+mensaje de nacimiento MQTT se presuponen predeterminados (`homeassistant` y
+`homeassistant/status`, payload `online`). No es compatible con ZHA.
 
-## 1. Construir y registrar la tarjeta
+## 1. Descargar y copiar
 
-```sh
-npm ci
-npm run build
+Descarga `zigbee-mesh-card-0.4.0-install.zip` de los archivos de la release y
+extráelo en tu ordenador. No necesitas Node.js, Python ni tokens en HAOS.
+El ZIP contiene:
+
+```text
+packages/zigbee_mesh.yaml    Paquete nativo: scripts, receptor y discovery
+www/zigbee-mesh-card.js     Tarjeta compilada
+card.yaml                  Configuración de la tarjeta
+configure.html             Configurador opcional, local y sin conexión
+INSTALLATION.md             Esta guía
+LICENSE / NOTICE.md / DISCLAIMER.md
 ```
 
-Copia `dist/zigbee-mesh-card.js` a `www/zigbee-mesh-card.js` dentro del directorio
-de configuración de HA. Registra `/local/zigbee-mesh-card.js?v=0.3.0` como recurso
-JavaScript module desde la configuración de dashboards. Recarga el navegador
-después de actualizar un custom element ya cargado.
+Si el topic base de Z2M es `zigbee2mqtt`, utiliza los archivos incluidos.
+Si lo cambiaste, abre `configure.html` con tu navegador, introduce el topic base
+y descarga el paquete y la configuración de tarjeta personalizados. El navegador
+solo genera archivos: no accede a HA ni instala nada. Puedes usarlo también para
+cambiar el prefijo `zigbee_mesh`. Conserva el mismo prefijo en futuras actualizaciones.
 
-## 2. Revisar la configuración nativa generada
+Con File editor, Studio Code Server o Samba, copia el paquete a
+`packages/zigbee_mesh.yaml` y la tarjeta a `www/zigbee-mesh-card.js`, dentro de
+la carpeta de configuración de HA (la que contiene `configuration.yaml`). Crea
+esas carpetas si no existen. Si generaste un paquete personalizado, utiliza su
+nombre y no copies también el predeterminado.
 
-`dist/collector/` contiene:
+## 2. Activar el paquete
 
-- `scripts.yaml`: controlador de captura y procesador de respuesta.
-- `automations.yaml`: receptor del topic bridge/response/networkmap.
-- `manifest.json`: temas, discovery de sensores, tiempos y entidades previstas.
+Si todavía no cargas paquetes, añade dentro de `homeassistant:` en
+`configuration.yaml`:
 
-Los archivos `.yaml` usan el subconjunto JSON válido de YAML. El código generador
-está en `src/collector.js`; permite cambiar namespace, baseTopic, cooldown y timeout.
-Los valores predeterminados son `zigbee_mesh`, `zigbee2mqtt`, 300 y 240 segundos.
-Si cambias el namespace, revisa también los IDs de la tarjeta y discovery.
+```yaml
+homeassistant:
+  packages:
+    zigbee_mesh: !include packages/zigbee_mesh.yaml
+```
 
-Integra los archivos respetando la estructura existente de HA. Se pueden usar
-includes etiquetados para separar los scripts y la automatización. No reemplaces
-tus scripts o automatizaciones actuales por estos archivos. Valida la configuración
-y aplica las recargas apropiadas cuando los controladores afectados estén inactivos.
+Añade estas claves a los bloques existentes; no dupliques `homeassistant:` ni
+`packages:` y conserva el resto de tu configuración. Si ya usas
+`packages: !include_dir_named packages`, basta con copiar el archivo al directorio.
+Si usas otra estructura, adapta el include según la
+[documentación de paquetes de HA](https://www.home-assistant.io/docs/configuration/packages/).
+Los archivos generados usan JSON, que también es YAML válido.
 
-## 3. Crear los sensores MQTT
+Conserva una copia de tu configuración, ejecuta la comprobación de configuración
+de Home Assistant y, si pasa, reinicia HA para cargar el paquete por primera vez.
+El paquete anuncia dos sensores mediante discovery MQTT al arrancar y al recibir
+el mensaje de nacimiento predeterminado. Esto no solicita un escaneo Zigbee.
 
-El array `discovery` del manifiesto contiene dos elementos. Para cada uno, publica
-`payload` serializado como JSON en su `topic`, con retain true y QoS 1, usando
-`mqtt.publish` o un cliente MQTT de confianza. No añadas credenciales a este repo.
+En Ajustes → Dispositivos y servicios → MQTT debe aparecer **Zigbee Mesh Card**.
+Comprueba que sus entidades son `sensor.zigbee_mesh_snapshot` y
+`sensor.zigbee_mesh_acquisition`. Si no aparecen, ejecuta
+`script.zigbee_mesh_setup` desde Herramientas de desarrollador → Acciones.
+Es normal que no tengan datos antes de la primera captura.
 
-Los IDs solicitados son `sensor.zigbee_mesh_snapshot` y
-`sensor.zigbee_mesh_acquisition`. Comprueba los IDs realmente asignados, ya que HA
-puede añadir sufijos si ya existen entidades. Con esos predeterminados funcionan
-los scripts generados; si hay conflicto, resuélvelo antes de iniciar una captura.
+Si HA asigna sufijos como `_2`, existe un conflicto: resuelve los IDs antes de
+capturar, ya que el recolector necesita los IDs previstos. Con otro prefijo,
+usa los nombres correspondientes. Si has personalizado MQTT discovery o su
+mensaje de nacimiento, adapta el paquete antes de instalarlo.
 
-El receptor de respuestas debe estar activo antes de llamar a
-`script.zigbee_mesh_capture`. La primera llamada publica el estado scanning y
-solicita una captura. No ejecutes capturas repetidas al esperar la respuesta.
+## 3. Añadir la tarjeta y solicitar la primera captura
 
-## 4. Añadir la tarjeta
+En Ajustes → Paneles de control → Recursos (activa el modo avanzado de tu perfil
+si es necesario), añade como **módulo JavaScript**:
 
-Usa la configuración del README. La entidad snapshot debe contener el contrato v1;
-un raw de Z2M sin envoltura ni fecha de adquisición no es suficiente.
-La disponibilidad mostrada pertenece a la captura, salvo que un productor aporte
-un enriquecimiento explícito. Roles y padres ausentes permanecen desconocidos.
+```text
+/local/zigbee-mesh-card.js?v=0.4.0
+```
 
-Prueba el despliegue en un entorno controlado, conserva copias y registra un plan
-de retirada. La publicación retained persiste hasta reemplazar o borrar sus topics;
-desinstalar solo el JavaScript no elimina scripts, discovery ni snapshots.
+Edita el dashboard, añade una tarjeta Manual y pega el contenido de `card.yaml`.
+Solicita la primera captura desde el botón de la tarjeta. El escaneo puede tardar
+varios minutos; espera a que termine. Las aperturas posteriores leen el resultado
+guardado, sin generar otro escaneo. No se programan capturas periódicas.
 
-No hay un instalador automático universal ni soporte HACS en esta versión.
+## Alternativa: HACS para la tarjeta
+
+Cuando el repositorio tenga una release publicada con `zigbee-mesh-card.js`
+adjunto, añádelo en HACS → Repositorios personalizados como tipo **Dashboard** y
+descarga la tarjeta. Comprueba el recurso que registra HACS y, si es necesario,
+añade `/hacsfiles/zigbee-mesh-card/zigbee-mesh-card.js` como módulo JavaScript
+(la carpeta corresponde al nombre real del repositorio).
+
+Con esta opción no copies `www/zigbee-mesh-card.js` ni registres `/local/...`.
+El paquete de los pasos 1–2 sigue siendo necesario: HACS gestiona el frontend,
+no instala el recolector nativo. Evita cargar ambos recursos simultáneamente.
+Los metadatos están preparados; la instalación desde HACS requiere publicar y
+probar la release real. No implica inclusión en su catálogo predeterminado.
+Referencia: [tarjetas en HACS](https://hacs.dev/docs/publish/plugin/).
+
+## Actualización y retirada
+
+Para actualizar, conserva el prefijo y topic originales. Revisa los cambios del
+paquete antes de sustituirlo; no instales el paquete junto con los antiguos
+includes separados de scripts y automatizaciones. Espera a que no haya captura
+en curso, valida la configuración y reinicia si cambias el paquete. Actualiza el
+JavaScript (o usa HACS), cambia su parámetro de versión y recarga el navegador.
+HACS no actualiza automáticamente el paquete YAML.
+
+Para retirar: elimina la tarjeta del dashboard, su recurso, el archivo JavaScript,
+el include y el paquete; valida y reinicia. Para eliminar también los sensores
+y los datos retenidos, publica payload vacío con retain true en los cuatro topics:
+
+```text
+homeassistant/sensor/zigbee_mesh_snapshot_v1/config
+homeassistant/sensor/zigbee_mesh_acquisition_v1/config
+zigbee_mesh/v1/snapshot
+zigbee_mesh/v1/acquisition
+```
+
+Adapta los topics si cambiaste el prefijo. Borra estos retained una vez retirada
+la automatización de discovery para que no vuelva a anunciar los sensores.
+
+## Para desarrolladores
+
+`npm ci && npm run build` genera `dist/install/` y los componentes individuales
+en `dist/collector/`. Con Git limpio y los cambios revisados guardados en un
+commit, `npm run package` prepara el ZIP instalable, el JavaScript para HACS, el
+ZIP de código fuente correspondiente y `SHA256SUMS` en `release/`. Este comando
+requiere Node.js 22+, Git y Python 3; no conecta ni publica en ningún servicio.
+
+La generación y el configurador se verifican localmente con datos sintéticos.
+El nuevo flujo de instalación completo aún requiere validación en una instancia
+limpia de HA; generar un paquete no equivale a certificar su ejecución en HA.

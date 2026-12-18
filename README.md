@@ -3,7 +3,7 @@
 Un mapa de tu red Zigbee para Home Assistant: conexiones reportadas, dispositivos
 agrupados por router y posiciones que puedes ordenar a mano.
 
-**Versión 0.3.0 · en desarrollo · interfaz en español.** Las imágenes y la demo
+**Versión 0.4.0 · en desarrollo · interfaz en español.** Las imágenes y la demo
 usan exclusivamente una red ficticia. No contienen datos de ninguna vivienda real.
 
 ![Vista general con dispositivos agrupados por router](docs/images/overview-light.png)
@@ -53,9 +53,18 @@ no conecta a Home Assistant, MQTT ni a una red Zigbee.
 
 ## Usar en Home Assistant
 
-La tarjeta necesita una entidad que publique una captura con el contrato v1.
-El generador produce una propuesta de configuración nativa bajo `dist/collector/`.
-La integración requiere adaptar esa configuración a tu instalación.
+Descarga el ZIP instalable de la release: incluye la tarjeta compilada, un único
+paquete nativo para crear los sensores y gestionar capturas, y un configurador
+local opcional para cambiar el topic de Zigbee2MQTT sin instalar herramientas.
+Requiere HA 2026.12+, MQTT con discovery y Zigbee2MQTT.
+
+1. Copia el paquete a `packages/` y la tarjeta a `www/`.
+2. Activa el paquete, valida y reinicia HA.
+3. Registra el recurso JavaScript, añade `card.yaml` al dashboard y solicita la primera captura.
+
+La [guía de instalación](docs/INSTALLATION.md) explica cada paso, actualizaciones,
+retirada y la alternativa HACS para el frontend. HACS requiere publicar primero
+una release con el JavaScript adjunto; el recolector se instala con el paquete.
 
 ```yaml
 type: custom:zigbee-mesh-card
@@ -66,8 +75,7 @@ cooldown_seconds: 300
 title: Mi red Zigbee
 ```
 
-Consulta [la instalación](docs/INSTALLATION.md) y el [contrato de datos](docs/DATA_CONTRACT.md).
-No hay un instalador universal ni distribución HACS en esta versión.
+Consulta también el [contrato de datos](docs/DATA_CONTRACT.md).
 
 ## Desarrollo y comprobaciones
 
@@ -79,6 +87,11 @@ npm run test:browser
 npm run screenshots
 npm run audit:public
 ```
+
+Para preparar una distribución desde un commit revisado y con Git limpio:
+`npm run package` (requiere también Git y Python 3). Genera los archivos de release
+en `release/`, con licencia, código fuente correspondiente y sumas SHA-256;
+no publica ni instala en HA.
 
 Si usas Chrome ya instalado, puedes seleccionar el canal mediante la variable
 `PLAYWRIGHT_CHANNEL=chrome`. Las capturas son reproducibles, con fecha ficticia

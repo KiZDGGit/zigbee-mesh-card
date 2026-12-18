@@ -53,4 +53,5 @@ configuración válida con funcionamiento físico comprobado.
 
 El filtrado de Recorder depende de cada instalación. Si se aumenta la frecuencia
 de capturas, revisar la retención de atributos grandes. El historial persistente,
-las series de entregas/LQI, el editor visual y HACS siguen pendientes.
+las series de entregas/LQI y el editor visual siguen pendientes. Los metadatos
+HACS están preparados; su instalación real requiere una release publicada.

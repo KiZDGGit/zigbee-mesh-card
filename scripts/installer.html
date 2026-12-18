@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later; Copyright (C) 2026 Zigbee Mesh Card contributors -->
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalar Zigbee Mesh Card</title>
+<style>
+body{font:16px/1.6 system-ui;background:#edf2ed;color:#213932;margin:0;padding:24px}main{max-width:680px;margin:auto;background:white;border-radius:20px;padding:32px}h1{line-height:1.2}label{display:block;margin:20px 0}input{display:block;box-sizing:border-box;width:100%;padding:12px;border:1px solid #9cadab;border-radius:8px;font:inherit}button{background:#207e67;color:white;border:0;border-radius:8px;padding:12px 20px;font:inherit;cursor:pointer;margin:8px 8px 0 0}small{display:block;color:#4d625c}#error{color:#a52a21}code{overflow-wrap:anywhere}
+</style>
+<main><p>ZIGBEE MESH CARD · CONFIGURACIÓN LOCAL</p><h1>Prepara tu mapa.</h1>
+<p>Este archivo prepara la configuración en tu navegador. No conecta a Home Assistant ni solicita credenciales. No instala archivos ni inicia escaneos.</p>
+<form id="settings">
+<label>Topic base de Zigbee2MQTT<input id="topic" value="zigbee2mqtt" required autocomplete="off"><small>El valor de mqtt.base_topic en Zigbee2MQTT. Si no lo has cambiado, conserva el predeterminado.</small></label>
+<label>Prefijo de entidades<input id="namespace" value="zigbee_mesh" required pattern="[a-z][a-z0-9_]*" autocomplete="off"><small>Conserva este valor al actualizar una instalación existente.</small></label>
+<button type="submit">Preparar archivos</button></form>
+<p id="error" role="alert"></p><section id="result" hidden>
+<p>Descarga ambos archivos. Copia el paquete a <code>packages/</code> y utiliza la configuración de tarjeta en tu dashboard.</p>
+<button id="package" type="button">Descargar paquete YAML</button><button id="card" type="button">Descargar tarjeta YAML</button>
+<p id="setup"></p></section>
+<p>Sigue <strong>INSTALLATION.md</strong> para habilitar el paquete, instalar el JavaScript y validar antes de reiniciar.</p>
+<small>Datos generados en formato JSON, válido como YAML. GPL-3.0-or-later · Zigbee Mesh Card contributors. Consulta LICENSE, NOTICE.md y DISCLAIMER.md incluidos.</small></main>
+<script>
+/* GENERATORS */
+const el=id=>document.getElementById(id);
+function save(name,value){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/yaml'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+el('settings').addEventListener('input',()=>{el('result').hidden=true;});
+el('settings').addEventListener('submit',event=>{
+  event.preventDefault();el('error').textContent='';el('result').hidden=true;
+  try{
+    const namespace=el('namespace').value.trim(),install=createInstallation({namespace,baseTopic:el('topic').value.trim()});
+    el('package').onclick=()=>save(namespace+'.yaml',install.configuration);
+    el('card').onclick=()=>save('card.yaml',install.card);
+    el('setup').textContent='Si los sensores no aparecen después de reiniciar, ejecuta '+install.setupScript+' desde Herramientas de desarrollador → Acciones. Después comprueba sus IDs.';
+    el('result').hidden=false;
+  }catch{el('error').textContent='Revisa el topic y el prefijo: utiliza letras, números y guiones bajos; el topic permite también barras y guiones, sin barra final.';}
+});
+</script></html>

@@ -91,7 +91,7 @@ export class ZigbeeMeshCard extends HTMLElement {
       <div class="actions"><button class="button" data-action="theme" aria-label="Cambiar tema">${icon('theme',15)}</button><button class="button primary" data-action="refresh">${icon('refresh',14)}<span>Actualizar captura</span></button></div></header>
       <section class="hero"><h1></h1><p>Una red. Todos sus enlaces. Y lo que todavía no sabemos.</p></section>
       <div class="acquisition hint" role="status" aria-live="polite"></div><div class="error" role="alert" hidden></div><div class="content"></div>
-      <footer class="footer"><span>Zigbee Mesh Card <code>0.3.0</code> · Capturas compartidas</span><span>Las posiciones son visuales, no ubicaciones físicas.</span></footer>
+      <footer class="footer"><span>Zigbee Mesh Card <code>0.4.0</code> · Capturas compartidas</span><span>Las posiciones son visuales, no ubicaciones físicas.</span></footer>
       </div></ha-card>`;
     this._mounted=true;
   }
