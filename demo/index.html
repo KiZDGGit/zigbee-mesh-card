@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Zigbee Mesh Card · Demo</title>
+<style>html{background:#e9eee7;color-scheme:light}body{margin:0;padding:28px;font-family:system-ui}main{max-width:1280px;margin:auto}.notice{font-size:11px;color:#627368;text-align:center;margin:15px 0 0;line-height:1.7}@media(max-width:680px){body{padding:8px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}</style></head>
+<body><main><zigbee-mesh-card></zigbee-mesh-card><p class="notice">DEMO LOCAL · Datos inventados · No conecta a Home Assistant ni a tu red Zigbee.</p></main>
+<script type="module">
+import '../src/zigbee-mesh-card.js';
+import { createFixture } from './fixture.js';
+const card=document.querySelector('zigbee-mesh-card');
+card.setConfig({demo:true});card.setSnapshot(createFixture());
+card.addEventListener('zigbee-mesh-refresh-requested',()=>{
+  const snapshot=createFixture();snapshot.id='synthetic-'+Date.now();card.setSnapshot(snapshot);
+});
+</script></body></html>
