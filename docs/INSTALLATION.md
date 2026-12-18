@@ -7,7 +7,8 @@ mensaje de nacimiento MQTT se presuponen predeterminados (`homeassistant` y
 
 ## 1. Descargar y copiar
 
-Descarga `zigbee-mesh-card-0.4.0-install.zip` de los archivos de la release y
+Descarga `zigbee-mesh-card-0.4.0-install.zip` de los archivos de la
+[última release](https://github.com/KiZDGGit/zigbee-mesh-card/releases/latest) y
 extráelo en tu ordenador. No necesitas Node.js, Python ni tokens en HAOS.
 El ZIP contiene:
 
@@ -82,17 +83,17 @@ guardado, sin generar otro escaneo. No se programan capturas periódicas.
 
 ## Alternativa: HACS para la tarjeta
 
-Cuando el repositorio tenga una release publicada con `zigbee-mesh-card.js`
-adjunto, añádelo en HACS → Repositorios personalizados como tipo **Dashboard** y
-descarga la tarjeta. Comprueba el recurso que registra HACS y, si es necesario,
+Añade `https://github.com/KiZDGGit/zigbee-mesh-card` en HACS → Repositorios
+personalizados como tipo **Dashboard** y descarga la tarjeta de la release.
+Comprueba el recurso que registra HACS y, si es necesario,
 añade `/hacsfiles/zigbee-mesh-card/zigbee-mesh-card.js` como módulo JavaScript
 (la carpeta corresponde al nombre real del repositorio).
 
 Con esta opción no copies `www/zigbee-mesh-card.js` ni registres `/local/...`.
 El paquete de los pasos 1–2 sigue siendo necesario: HACS gestiona el frontend,
 no instala el recolector nativo. Evita cargar ambos recursos simultáneamente.
-Los metadatos están preparados; la instalación desde HACS requiere publicar y
-probar la release real. No implica inclusión en su catálogo predeterminado.
+Los metadatos y el archivo de la release están preparados para HACS; falta probar
+la instalación desde una instancia real. No está incluido en su catálogo predeterminado.
 Referencia: [tarjetas en HACS](https://hacs.dev/docs/publish/plugin/).
 
 ## Actualización y retirada

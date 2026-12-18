@@ -53,7 +53,7 @@ no conecta a Home Assistant, MQTT ni a una red Zigbee.
 
 ## Usar en Home Assistant
 
-Descarga el ZIP instalable de la release: incluye la tarjeta compilada, un único
+Descarga el ZIP instalable de la [última release](https://github.com/KiZDGGit/zigbee-mesh-card/releases/latest): incluye la tarjeta compilada, un único
 paquete nativo para crear los sensores y gestionar capturas, y un configurador
 local opcional para cambiar el topic de Zigbee2MQTT sin instalar herramientas.
 Requiere HA 2026.12+, MQTT con discovery y Zigbee2MQTT.
@@ -63,8 +63,9 @@ Requiere HA 2026.12+, MQTT con discovery y Zigbee2MQTT.
 3. Registra el recurso JavaScript, añade `card.yaml` al dashboard y solicita la primera captura.
 
 La [guía de instalación](docs/INSTALLATION.md) explica cada paso, actualizaciones,
-retirada y la alternativa HACS para el frontend. HACS requiere publicar primero
-una release con el JavaScript adjunto; el recolector se instala con el paquete.
+retirada y la alternativa HACS para el frontend. Añade
+`https://github.com/KiZDGGit/zigbee-mesh-card` a HACS como repositorio personalizado
+de tipo Dashboard; el recolector se instala con el paquete.
 
 ```yaml
 type: custom:zigbee-mesh-card

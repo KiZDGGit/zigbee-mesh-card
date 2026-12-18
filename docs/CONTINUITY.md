@@ -1,5 +1,9 @@
 # Project status
 
+Public repository: https://github.com/KiZDGGit/zigbee-mesh-card
+The first distribution is v0.4.0. Publishing is performed explicitly; build and
+packaging scripts do not create remote repositories or releases.
+
 ## 0.4.0 — installation distribution
 
 - `npm run build` generates the standalone card, collector components and `dist/install/`.

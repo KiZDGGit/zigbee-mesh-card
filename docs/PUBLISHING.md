@@ -35,5 +35,6 @@ Las imágenes de docs/images se generan solo desde la demo, con fecha ficticia f
 
 Distribuir el código fuente correspondiente junto a los artefactos de compilación
 y conservar los avisos aplicables. La licencia y los créditos se documentan en
-los archivos de la raíz del proyecto. No se ha configurado un destino remoto ni
-un proceso automático de publicación en nombre de un propietario.
+los archivos de la raíz del proyecto. El repositorio público es
+`https://github.com/KiZDGGit/zigbee-mesh-card`. No hay un proceso automático de
+publicación; preparar los artefactos no los sube por sí solo.
